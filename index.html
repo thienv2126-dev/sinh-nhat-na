@@ -79,15 +79,30 @@
 
   /* Lời chúc */
   .wsec { margin-top: 26px; padding-top: 22px; border-top: 2px dashed #f3c2d5; }
-  .sec { font-family: var(--display); font-size: 22px; margin: 0 0 4px; }
-  textarea { display: block; width: 100%; min-height: 86px; margin-top: 6px; padding: 12px 14px; border: 2px solid #f3c2d5; border-radius: 14px; background: #fffafc; font: inherit; font-size: 15px; color: var(--plum); resize: vertical; }
+  .whead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sec { font-family: var(--display); font-size: 22px; margin: 0; }
+  .count { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--butter); color: var(--plum); font-size: 13px; font-weight: 600; }
+  .wform { margin-top: 14px; padding: 14px; border: 2px dashed #f3c2d5; border-radius: 18px; background: #fffafc; }
+  .wform p { margin: 0 0 8px; text-align: left; font-size: 14px; color: var(--muted); }
+  .wform p b { color: var(--rose); }
+  .wform .btn { margin-top: 12px; }
+  textarea { display: block; width: 100%; min-height: 86px; padding: 12px 14px; border: 2px solid #f3c2d5; border-radius: 14px; background: #fff; font: inherit; font-size: 15px; color: var(--plum); resize: vertical; }
   textarea:focus { outline: none; border-color: var(--rose); box-shadow: 0 0 0 4px rgba(224,64,123,.15); }
-  .note { min-height: 20px; margin-top: 8px; color: var(--muted); font-size: 14px; }
-  #wishes { max-height: 380px; overflow-y: auto; margin-top: 12px; }
-  .wish { display: flex; gap: 12px; text-align: left; padding: 12px 0; border-top: 1px dashed #f3c2d5; }
-  .av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; font-family: var(--display); font-weight: 700; }
-  .wish p { margin: 4px 0 0; line-height: 1.5; word-break: break-word; }
-  .wish small { color: var(--muted); font-size: 12px; }
+  .wlen { margin-top: 4px; text-align: right; font-size: 12px; color: var(--muted); }
+  .note { min-height: 20px; margin-top: 6px; color: var(--muted); font-size: 14px; }
+  #wishes { max-height: 460px; overflow-y: auto; margin-top: 14px; }
+  .empty { padding: 24px 10px; color: var(--muted); text-align: center; }
+  .empty .big { display: block; font-size: 44px; }
+  .wish { display: flex; gap: 12px; padding: 12px 0; }
+  .wish + .wish { border-top: 1px dashed #f3c2d5; }
+  .av { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 19px var(--display); box-shadow: 0 6px 12px -6px rgba(90,42,74,.5); }
+  .bubble { flex: 1; min-width: 0; padding: 10px 14px 12px; border: 2px solid #f9dbe8; border-radius: 4px 18px 18px 18px; background: #fff; }
+  .wish.mine .bubble { background: var(--butter); border-color: var(--sun); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; text-align: left; }
+  .who { font-size: 15px; }
+  .tag { padding: 2px 8px; border-radius: 999px; background: var(--rose); color: #fff; font-size: 11px; font-weight: 600; }
+  .time { margin-left: auto; color: var(--muted); font-size: 12px; }
+  .msg { margin: 6px 0 0; text-align: left; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
 
   /* Chữ chạy phía dưới */
   .marq { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; height: 42px; overflow: hidden;
@@ -160,15 +175,22 @@
         <div><strong id="cdS">0</strong><span>giây</span></div>
       </div>
       <p class="foot" id="cdText">Hẹn gặp bạn tại bữa tiệc! 🥳</p>
-      <div class="wsec" id="wishCard">
-        <h2 class="sec">💌 Lời chúc cho bé</h2>
-        <label for="wName">Tên của bạn</label>
-        <input id="wName" type="text" maxlength="60">
-        <label for="wMsg">Lời chúc</label>
-        <textarea id="wMsg" maxlength="300" placeholder="Viết lời chúc sinh nhật thật vui nhé..."></textarea>
-        <button class="btn" id="wBtn" onclick="sendWish()">Gửi lời chúc 🎈</button>
-        <div class="note" id="wNote"></div>
+            <div class="wsec" id="wishCard">
+        <div class="whead">
+          <h2 class="sec">💌 Lời chúc cho bé</h2>
+          <span class="count" id="wCount"></span>
+        </div>
+
+        <div class="wform" id="wForm">
+          <p>Lời chúc sẽ gửi với tên <b id="wAs"></b></p>
+          <textarea id="wMsg" maxlength="300" placeholder="Viết lời chúc sinh nhật thật vui nhé..."></textarea>
+          <div class="wlen"><span id="wLen">0</span>/300</div>
+          <button class="btn" id="wBtn" onclick="sendWish()">Gửi lời chúc 🎈</button>
+          <div class="note" id="wNote"></div>
+        </div>
+
         <div id="wishes"></div>
+      </div>
       </div>
     </div>
   </div>
@@ -181,7 +203,7 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDBbqyGNU91yd2QO_nY
 const PARTY = {
   child: "Bé Thiên",
   age: 20,
-  when: new Date("2026-12-21T17:00:00+07:00"), // giờ tiệc theo giờ Việt Nam (UTC+7)
+  when: new Date("2026-12-21T17:00:00+04:30"), // giờ tiệc theo giờ Việt Nam (UTC+7)
   place: "Cậu Ấm City, Đà Nẵng"
 };
 const STORAGE_KEY = "birthday_registered_v1";
@@ -292,7 +314,8 @@ function showParty(name, animate) {
     window.scrollTo(0, 0);
     tick();
     setInterval(tick, 1000);
-    $("wName").value = name;
+    myName = name;
+setupWishForm();
     if (!reduce) {
       startDrizzle();
       if (animate) burst(innerWidth / 2, innerHeight * .35, 150);
@@ -357,55 +380,123 @@ document.querySelectorAll("#formBox input").forEach(el =>
   el.addEventListener("keydown", e => { if (e.key === "Enter" && !$("btn").disabled) submitForm(); }));
 
 // ===== Lời chúc (lưu trong tab LoiChuc của Google Sheet) =====
+const WISH_KEY = "birthday_wished_v1";     // thiết bị này đã gửi lời chúc
+let myName = "";                            // tên lấy từ form đăng ký, không hỏi lại
+let lastItems = null;                       // danh sách lời chúc gần nhất
+const avHue = s => [...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) * 47 % 360;
+const hasWished = () => {
+  try { return localStorage.getItem(WISH_KEY) === "1"; } catch (e) { return false; }
+};
+
 function fmtTime(t) {
   return new Date(t).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
 }
+function ago(t) {
+  const m = Math.floor((Date.now() - new Date(t)) / 60000);
+  if (!(m >= 0)) return fmtTime(t);
+  if (m < 1) return "vừa xong";
+  if (m < 60) return m + " phút trước";
+  if (m < 1440) return Math.floor(m / 60) + " giờ trước";
+  return fmtTime(t);
+}
+function box(icon, text) {
+  const d = document.createElement("div");
+  d.className = "empty";
+  const b = document.createElement("span");
+  b.className = "big";
+  b.textContent = icon;
+  d.append(b, text);
+  return d;
+}
+function setupWishForm() {
+  $("wAs").textContent = myName;
+  $("wForm").hidden = hasWished();
+  if (lastItems) renderWishes(lastItems);   // vẽ lại để đánh dấu "Bạn"
+}
+function renderWishes(items) {
+  const list = $("wishes");
+  list.textContent = "";
+  if (!items.length) {
+    list.appendChild(box("🎁", "Chưa có lời chúc nào. Bạn hãy là người đầu tiên nhé! 🎈"));
+    return;
+  }
+  items.forEach(w => {
+    const name = String(w.name || "Khách");
+    const mine = name === myName;
+
+    const av = document.createElement("div");
+    av.className = "av";
+    av.style.background = `hsl(${avHue(name)} 62% 50%)`;
+    av.textContent = name.charAt(0).toUpperCase();
+
+    const who = document.createElement("b");
+    who.className = "who";
+    who.textContent = name;
+    const time = document.createElement("span");
+    time.className = "time";
+    time.textContent = ago(w.time);
+    time.title = fmtTime(w.time);
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.appendChild(who);
+    if (mine) {
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "Bạn";
+      meta.appendChild(tag);
+    }
+    meta.appendChild(time);
+
+    const msg = document.createElement("p");
+    msg.className = "msg";
+    msg.textContent = String(w.message || "");
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.append(meta, msg);
+
+    const row = document.createElement("article");
+    row.className = "wish" + (mine ? " mine" : "");
+    row.append(av, bubble);
+    list.appendChild(row);
+  });
+}
 async function loadWishes() {
-  const box = $("wishes");
   try {
     const data = await (await fetch(SCRIPT_URL + "?action=comments")).json();
-    renderTicker(data.items);
-    const sig = JSON.stringify(data.items);
+    const items = data.items || [];
+    lastItems = items;
+    renderTicker(items);
+    $("wCount").textContent = items.length + " lời chúc";
+    const sig = JSON.stringify(items);
     if (sig === wishSig) return;
     wishSig = sig;
-    box.textContent = "";
-    if (!data.items.length) {
-      const p = document.createElement("p");
-      p.className = "note";
-      p.textContent = "Chưa có lời chúc nào. Bạn hãy là người đầu tiên nhé! 🎈";
-      box.appendChild(p);
-    }
-    data.items.forEach(w => {
-      const row = document.createElement("div"); row.className = "wish";
-      const av = document.createElement("div"); av.className = "av";
-      av.textContent = String(w.name || "?").charAt(0).toUpperCase();
-      const body = document.createElement("div");
-      const who = document.createElement("b"); who.textContent = w.name;
-      const when = document.createElement("small"); when.textContent = "  " + fmtTime(w.time);
-      const txt = document.createElement("p"); txt.textContent = w.message;
-      body.append(who, when, txt);
-      row.append(av, body);
-      box.appendChild(row);
-    });
+    renderWishes(items);
   } catch (e) {
-    $("wNote").textContent = "Chưa tải được lời chúc, sẽ thử lại sau.";
+    if (!wishSig) {
+      $("wishes").textContent = "";
+      $("wishes").appendChild(box("⏳", "Chưa tải được lời chúc, trang sẽ tự thử lại sau 20 giây."));
+    }
   }
 }
 async function sendWish() {
-  const name = $("wName").value.trim(), message = $("wMsg").value.trim();
+  const message = $("wMsg").value.trim();
   const note = $("wNote"), btn = $("wBtn");
-  if (!name || !message) { note.textContent = "Vui lòng nhập tên và lời chúc."; return; }
-  btn.disabled = true; note.textContent = "Đang gửi...";
+  if (!message) { note.textContent = "Bạn chưa viết lời chúc."; return; }
+  btn.disabled = true;
+  note.textContent = "Đang gửi...";
   try {
     const res = await fetch(SCRIPT_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ type: "comment", name, message, deviceId: getDeviceId() })
+      body: JSON.stringify({ type: "comment", name: myName, message, deviceId: getDeviceId() })
     });
     const data = await res.json();
     if (data.status === "ok") {
+      try { localStorage.setItem(WISH_KEY, "1"); } catch (e) {}
       $("wMsg").value = "";
-      note.textContent = "Cảm ơn bạn đã gửi lời chúc! 🎉";
+      $("wLen").textContent = "0";
+      note.textContent = "";
+      $("wForm").hidden = true;             // gửi xong: ẩn form, chỉ còn danh sách
       loadWishes();
     } else if (data.status === "notRegistered") {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
@@ -419,6 +510,8 @@ async function sendWish() {
   }
   btn.disabled = false;
 }
+$("wMsg").addEventListener("input", () => { $("wLen").textContent = $("wMsg").value.length; });
+$("wishes").appendChild(box("⏳", "Đang tải lời chúc..."));
 
 // ===== Chữ chạy phía dưới (ai cũng thấy) =====
 let wishSig = "", tickerSig = "";
