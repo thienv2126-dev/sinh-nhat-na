@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thiệp mời sinh nhật Thiên Nguyễn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #e0407b; --rose-soft: #ff7fa8; --blush: #ffd6e8; --butter: #fff3b0;
+    --sun: #ffc933; --plum: #5a2a4a; --muted: #8a5a7a;
+    --display: 'Fredoka', 'Trebuchet MS', sans-serif;
+    --body: 'Be Vietnam Pro', Verdana, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; overflow-x: hidden; text-align: center;
+    font-family: var(--body); color: var(--plum);
+    background: linear-gradient(160deg, var(--blush), var(--butter)) no-repeat fixed;
+  }
+  h1 { font-family: var(--display); font-size: 28px; line-height: 1.15; margin: 0; }
+  :focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+  .wrap { position: relative; z-index: 2; max-width: 440px; margin: 0 auto; padding: 0 18px 96px; }
+
+  /* Cờ đuôi nheo */
+  .bunting { position: relative; display: flex; justify-content: center; height: 42px; }
+  .bunting::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 2px; background: var(--plum); opacity: .25; }
+  .bunting span { width: 30px; height: 40px; margin: 2px 1px 0; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+
+  /* Thẻ thiệp */
+  .card { background: #fff; border-radius: 24px; padding: 28px 24px; margin-top: 22px;
+          box-shadow: 0 2px 0 rgba(90,42,74,.06), 0 18px 36px -16px rgba(224,64,123,.35); }
+  .form { margin-top: 48px; }
+  .badge { width: 76px; height: 76px; margin: -66px auto 12px; border-radius: 50%; border: 5px solid #fff;
+           background: var(--sun); display: grid; place-items: center; font-size: 36px;
+           box-shadow: 0 8px 16px -6px rgba(90,42,74,.3); }
+  .sub { margin: 10px 0 0; color: var(--muted); line-height: 1.6; }
+  .sub b { color: var(--rose); }
+  label { display: block; text-align: left; margin: 18px 0 6px; font-weight: 600; font-size: 15px; }
+  input { display: block; width: 100%; padding: 13px 14px; text-align: left; border: 2px solid #f3c2d5;
+          border-radius: 14px; background: #fffafc; font: inherit; font-size: 16px; color: var(--plum);
+          transition: border-color .2s, box-shadow .2s; }
+  input:focus { outline: none; border-color: var(--rose); box-shadow: 0 0 0 4px rgba(224,64,123,.15); }
+  .btn { width: 100%; margin-top: 22px; padding: 15px; border: 0; border-radius: 16px; cursor: pointer;
+         background: var(--rose); color: #fff; font: 700 18px var(--display);
+         box-shadow: 0 5px 0 #b02d5f; transition: transform .12s, box-shadow .12s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #b02d5f; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  #msg { min-height: 22px; margin-top: 12px; color: #c0392b; font-size: 14px; }
+
+  /* Phần tiệc */
+  #party { display: none; }
+  .hero { display: flex; align-items: flex-end; justify-content: center; gap: 14px; height: 160px; margin-top: 14px; }
+  .bal { font-size: 60px; animation: bob 3s ease-in-out infinite; }
+  .bal:last-child { animation-delay: -1.5s; }
+  .cake { background: none; border: 0; padding: 0; cursor: pointer; border-radius: 50%; animation: bob 2.4s ease-in-out infinite; }
+  .cake span { display: inline-block; font-size: 112px; line-height: 1; }
+  .wave span { display: inline-block; animation: wave 1.8s ease-in-out infinite; animation-delay: calc(var(--i) * .06s); }
+  .hint { margin: 8px 0 0; min-height: 22px; color: var(--muted); font-size: 14px; }
+  .info { margin-top: 20px; text-align: left; border: 2px dashed #f3c2d5; border-radius: 18px; padding: 4px 18px; }
+  .row { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+  .row + .row { border-top: 1px dashed #f3c2d5; }
+  .ico { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: var(--blush); }
+  .row small { display: block; color: var(--muted); font-size: 13px; }
+  .row b { font-size: 16px; }
+  .map { display: inline-block; margin-top: 12px; color: var(--rose); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .map:hover { text-decoration: underline; }
+  .cap { margin: 22px 0 0; color: var(--muted); font-size: 14px; }
+  .cd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+  .cd > div { border-radius: 16px; padding: 12px 0 10px; color: #fff; background: var(--rose); }
+  .cd > div:nth-child(2) { background: var(--rose-soft); color: var(--plum); }
+  .cd > div:nth-child(3) { background: var(--sun); color: var(--plum); }
+  .cd > div:nth-child(4) { background: var(--plum); }
+  .cd strong { display: block; font-family: var(--display); font-size: 30px; line-height: 1.1; }
+  .cd span { font-size: 12px; }
+  .foot { margin: 18px 0 0; font-weight: 600; color: var(--rose); }
+
+  /* Lời chúc */
+  .wsec { margin-top: 26px; padding-top: 22px; border-top: 2px dashed #f3c2d5; }
+  .sec { font-family: var(--display); font-size: 22px; margin: 0 0 4px; }
+  textarea { display: block; width: 100%; min-height: 86px; margin-top: 6px; padding: 12px 14px; border: 2px solid #f3c2d5; border-radius: 14px; background: #fffafc; font: inherit; font-size: 15px; color: var(--plum); resize: vertical; }
+  textarea:focus { outline: none; border-color: var(--rose); box-shadow: 0 0 0 4px rgba(224,64,123,.15); }
+  .note { min-height: 20px; margin-top: 8px; color: var(--muted); font-size: 14px; }
+  #wishes { max-height: 380px; overflow-y: auto; margin-top: 12px; }
+  .wish { display: flex; gap: 12px; text-align: left; padding: 12px 0; border-top: 1px dashed #f3c2d5; }
+  .av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; font-family: var(--display); font-weight: 700; }
+  .wish p { margin: 4px 0 0; line-height: 1.5; word-break: break-word; }
+  .wish small { color: var(--muted); font-size: 12px; }
+
+  /* Chữ chạy phía dưới */
+  .marq { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; height: 42px; overflow: hidden;
+          background: var(--plum); color: #fff; box-shadow: 0 -6px 16px rgba(90,42,74,.25); }
+  .marq-track { display: flex; width: max-content; height: 42px; align-items: center; white-space: nowrap;
+                font-family: var(--body); font-size: 15px; animation: marq 30s linear infinite; }
+  .marq-track b { color: var(--sun); font-weight: 600; }
+  @keyframes marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* Chuyển động */
+  .enter > * { animation: up .6s cubic-bezier(.2,.8,.2,1) both; }
+  .enter > :nth-child(2) { animation-delay: .15s; }
+  .leave { animation: leave .4s ease forwards; }
+  .tick { animation: pop .35s ease; }
+  .wiggle { animation: wiggle .6s ease; }
+  .bl { position: fixed; bottom: -140px; width: 34px; height: 42px; border-radius: 50% 50% 48% 48% / 56% 56% 44% 44%;
+        opacity: .5; z-index: 0; pointer-events: none; animation: rise linear infinite; }
+  .bl::after { content: ""; position: absolute; left: 50%; top: 42px; width: 1px; height: 36px; background: var(--plum); opacity: .3; }
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+  @keyframes up { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes leave { to { opacity: 0; transform: scale(.92) translateY(-20px); } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-9px); } }
+  @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+  @keyframes pop { from { transform: scale(1.12); } to { transform: scale(1); } }
+  @keyframes rise { to { transform: translateY(-115vh); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="bunting" id="bunting"></div>
+
+<div class="wrap">
+  <!-- BƯỚC 1: FORM -->
+  <div class="card form" id="formBox">
+    <div class="badge">🎁</div>
+    <h1>🎈 Thiệp mời sinh nhật 🎈</h1>
+    <p class="sub">Vui lòng điền thông tin để vào xem tiệc nhé!</p>
+    <label for="fullname">Tên</label>
+    <input id="fullname" type="text" maxlength="60" placeholder="Ví dụ: A long 🐉" autocomplete="name">
+    <label for="age">Tuổi</label>
+    <input id="age" type="number" min="1" max="120" inputmode="numeric" placeholder="Ví dụ: 18">
+    <button class="btn" id="btn" onclick="submitForm()">Vào dự tiệc 🎉</button>
+    <div id="msg" role="alert"></div>
+  </div>
+
+  <!-- BƯỚC 2: TIỆC SINH NHẬT -->
+  <div id="party">
+    <div class="hero">
+      <span class="bal">🎈</span>
+      <button class="cake" id="cake" aria-label="Chạm để thổi nến"><span id="cakeIcon">🎂</span></button>
+      <span class="bal">🎈</span>
+    </div>
+    <div class="card">
+      <h1 class="wave" id="title"></h1>
+      <p class="sub">Chào bé <b id="guestName"></b>! Mời bạn đến chung vui cùng tớ nhé.</p>
+      <p class="hint" id="hint">Chạm vào bánh để thổi nến nhé ✨</p>
+      <div class="info">
+        <div class="row"><div class="ico">📅</div><div><small>Ngày</small><b id="pDate"></b></div></div>
+        <div class="row"><div class="ico">🕒</div><div><small>Giờ</small><b id="pTime"></b></div></div>
+        <div class="row"><div class="ico">📍</div><div><small>Địa điểm</small><b id="pPlace"></b></div></div>
+        <a class="map" id="map" target="_blank" rel="noopener" style="display:block;padding-bottom:14px">Xem bản đồ →</a>
+      </div>
+      <p class="cap">Đếm ngược đến giờ tiệc</p>
+      <div class="cd" id="cd">
+        <div><strong id="cdD">0</strong><span>ngày</span></div>
+        <div><strong id="cdH">0</strong><span>giờ</span></div>
+        <div><strong id="cdM">0</strong><span>phút</span></div>
+        <div><strong id="cdS">0</strong><span>giây</span></div>
+      </div>
+      <p class="foot" id="cdText">Hẹn gặp bạn tại bữa tiệc! 🥳</p>
+      <div class="wsec" id="wishCard">
+        <h2 class="sec">💌 Lời chúc cho bé</h2>
+        <label for="wName">Tên của bạn</label>
+        <input id="wName" type="text" maxlength="60">
+        <label for="wMsg">Lời chúc</label>
+        <textarea id="wMsg" maxlength="300" placeholder="Viết lời chúc sinh nhật thật vui nhé..."></textarea>
+        <button class="btn" id="wBtn" onclick="sendWish()">Gửi lời chúc 🎈</button>
+        <div class="note" id="wNote"></div>
+        <div id="wishes"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="marq" aria-hidden="true"><div class="marq-track" id="marqTrack"></div></div>
+<script>
+// ===== CẤU HÌNH: sửa thông tin tiệc tại đây =====
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDBbqyGNU91yd2QO_nYkjkE5wHGlkI1LPvKBEAGAYuv-O2zjN3N3sO40S0eaHr-zkj/exec";
+const PARTY = {
+  child: "Bé Thiên",
+  age: 20,
+  when: new Date("2026-12-21T17:00:00+07:00"), // giờ tiệc theo giờ Việt Nam (UTC+7)
+  place: "Cậu Ấm City, Đà Nẵng"
+};
+const STORAGE_KEY = "birthday_registered_v1";
+
+// ===== Tiện ích =====
+const $ = id => document.getElementById(id);
+const COLORS = ["#e0407b", "#ff7fa8", "#ffc933", "#5a2a4a"];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pad = n => String(n).padStart(2, "0");
+const vn = new Date(PARTY.when.getTime() + 7 * 3600e3); // giờ Việt Nam để hiển thị
+
+// Cờ đuôi nheo
+for (let i = 0; i < 18; i++) {
+  const f = document.createElement("span");
+  f.style.background = COLORS[i % 3];
+  $("bunting").appendChild(f);
+}
+
+// Bóng bay nền bay lên
+if (!reduce) for (let i = 0; i < 8; i++) {
+  const b = document.createElement("div");
+  b.className = "bl";
+  b.style.left = (4 + Math.random() * 90) + "vw";
+  b.style.background = `radial-gradient(circle at 35% 30%, #fff, ${COLORS[i % 3]} 60%)`;
+  b.style.animationDuration = (12 + Math.random() * 8) + "s";
+  b.style.animationDelay = (-Math.random() * 16) + "s";
+  document.body.appendChild(b);
+}
+
+// Tiêu đề nhảy từng chữ
+[...`${PARTY.child} tròn ${PARTY.age} tuổi! 🎉`].forEach((ch, i) => {
+  const s = document.createElement("span");
+  s.textContent = ch === " " ? "\u00a0" : ch;
+  s.style.setProperty("--i", i);
+  $("title").appendChild(s);
+});
+
+$("pDate").textContent = `${pad(vn.getUTCDate())}/${pad(vn.getUTCMonth() + 1)}/${vn.getUTCFullYear()}`;
+$("pTime").textContent = `${pad(vn.getUTCHours())}:${pad(vn.getUTCMinutes())}`;
+$("pPlace").textContent = PARTY.place;
+$("map").href = "https://map.coccoc.com/map/1400168357935170?query=c%E1%BA%ADu%20%E1%BA%A5m%20City&zoom=16&borders=16.017614851927178,108.21824001901888,16.025637667425414,108.2303421460939";
+
+// ===== Pháo giấy & hạt rơi (canvas) =====
+const fx = $("fx"), ctx = fx.getContext("2d");
+let parts = [], looping = false;
+function resize() { fx.width = innerWidth; fx.height = innerHeight; }
+resize();
+addEventListener("resize", resize);
+
+function piece(x, y, vx, vy, g) {
+  return { x, y, vx, vy, g, w: 6 + Math.random() * 6, h: 4 + Math.random() * 4,
+           r: Math.random() * 6, vr: (Math.random() - .5) * .3,
+           c: COLORS[Math.floor(Math.random() * COLORS.length)], life: 0 };
+}
+function burst(x, y, n) {
+  if (reduce) return;
+  for (let i = 0; i < n; i++) parts.push(piece(x, y, (Math.random() - .5) * 14, -Math.random() * 12 - 4, .25));
+  loop();
+}
+function loop() {
+  if (looping) return;
+  looping = true;
+  (function step() {
+    ctx.clearRect(0, 0, fx.width, fx.height);
+    parts = parts.filter(p => p.y < fx.height + 20 && p.life++ < 500);
+    for (const p of parts) {
+      p.vy += p.g; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+    if (parts.length) requestAnimationFrame(step); else looping = false;
+  })();
+}
+function startDrizzle() {
+  setInterval(() => {
+    parts.push(piece(Math.random() * innerWidth, -10, (Math.random() - .5) * .8, 1 + Math.random(), .02));
+    loop();
+  }, 400);
+}
+
+// ===== Đếm ngược =====
+function tick() {
+  const s = Math.floor((PARTY.when - Date.now()) / 1000);
+  if (s <= 0) {
+    $("cd").style.display = "none";
+    $("cdText").textContent = "Tiệc đang diễn ra, cùng vui nào! 🎈";
+    return;
+  }
+  const vals = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+  ["cdD", "cdH", "cdM", "cdS"].forEach((id, i) => {
+    const el = $(id);
+    if (el.textContent === String(vals[i])) return;
+    el.textContent = vals[i];
+    const tile = el.parentElement;
+    tile.classList.remove("tick");
+    void tile.offsetWidth;
+    tile.classList.add("tick");
+  });
+}
+
+// ===== Chuyển sang phần tiệc =====
+function showParty(name, animate) {
+  $("guestName").textContent = name;
+  const reveal = () => {
+    $("formBox").style.display = "none";
+    $("party").style.display = "block";
+    $("party").classList.add("enter");
+    window.scrollTo(0, 0);
+    tick();
+    setInterval(tick, 1000);
+    $("wName").value = name;
+    if (!reduce) {
+      startDrizzle();
+      if (animate) burst(innerWidth / 2, innerHeight * .35, 150);
+    }
+  };
+  if (animate && !reduce) {
+    $("formBox").classList.add("leave");
+    setTimeout(reveal, 400);
+  } else reveal();
+}
+
+// Chạm vào bánh: thổi nến, pháo giấy và lời ước
+$("cake").onclick = () => {
+  const ic = $("cakeIcon");
+  ic.classList.remove("wiggle"); void ic.offsetWidth; ic.classList.add("wiggle");
+  burst(innerWidth / 2, innerHeight * .5, 90);
+  $("hint").textContent = "Ước đi nào! 🌟";
+};
+
+// ===== Form & lưu dữ liệu (giữ nguyên logic) =====
+function getDeviceId() {
+  try {
+    let id = localStorage.getItem("device_id");
+    if (!id) {
+      id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("device_id", id);
+    }
+    return id;
+  } catch (e) { return "no-storage"; }
+}
+
+async function submitForm() {
+  const name = $("fullname").value.trim();
+  const age = parseInt($("age").value, 10);
+  const msg = $("msg"), btn = $("btn");
+  msg.textContent = "";
+  if (name.length < 2) { msg.textContent = "Vui lòng nhập họ tên."; return; }
+  if (!(age >= 1 && age <= 120)) { msg.textContent = "Tuổi không hợp lệ."; return; }
+
+  btn.disabled = true; btn.textContent = "Đang gửi...";
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ name, age, deviceId: getDeviceId(), ua: navigator.userAgent })
+    });
+    const data = await res.json();
+    if (data.status === "duplicate") {
+      msg.textContent = "Thiết bị này đã đăng ký rồi, mỗi người chỉ điền 1 lần.";
+      btn.disabled = false; btn.textContent = "Vào dự tiệc 🎉";
+      return;
+    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ name })); } catch (e) {}
+    showParty(name, true);
+  } catch (err) {
+    msg.textContent = "Không gửi được, vui lòng thử lại.";
+    btn.disabled = false; btn.textContent = "Vào dự tiệc 🎉";
+  }
+}
+
+document.querySelectorAll("#formBox input").forEach(el =>
+  el.addEventListener("keydown", e => { if (e.key === "Enter" && !$("btn").disabled) submitForm(); }));
+
+// ===== Lời chúc (lưu trong tab LoiChuc của Google Sheet) =====
+function fmtTime(t) {
+  return new Date(t).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+}
+async function loadWishes() {
+  const box = $("wishes");
+  try {
+    const data = await (await fetch(SCRIPT_URL + "?action=comments")).json();
+    renderTicker(data.items);
+    const sig = JSON.stringify(data.items);
+    if (sig === wishSig) return;
+    wishSig = sig;
+    box.textContent = "";
+    if (!data.items.length) {
+      const p = document.createElement("p");
+      p.className = "note";
+      p.textContent = "Chưa có lời chúc nào. Bạn hãy là người đầu tiên nhé! 🎈";
+      box.appendChild(p);
+    }
+    data.items.forEach(w => {
+      const row = document.createElement("div"); row.className = "wish";
+      const av = document.createElement("div"); av.className = "av";
+      av.textContent = String(w.name || "?").charAt(0).toUpperCase();
+      const body = document.createElement("div");
+      const who = document.createElement("b"); who.textContent = w.name;
+      const when = document.createElement("small"); when.textContent = "  " + fmtTime(w.time);
+      const txt = document.createElement("p"); txt.textContent = w.message;
+      body.append(who, when, txt);
+      row.append(av, body);
+      box.appendChild(row);
+    });
+  } catch (e) {
+    $("wNote").textContent = "Chưa tải được lời chúc, sẽ thử lại sau.";
+  }
+}
+async function sendWish() {
+  const name = $("wName").value.trim(), message = $("wMsg").value.trim();
+  const note = $("wNote"), btn = $("wBtn");
+  if (!name || !message) { note.textContent = "Vui lòng nhập tên và lời chúc."; return; }
+  btn.disabled = true; note.textContent = "Đang gửi...";
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ type: "comment", name, message, deviceId: getDeviceId() })
+    });
+    const data = await res.json();
+    if (data.status === "ok") {
+      $("wMsg").value = "";
+      note.textContent = "Cảm ơn bạn đã gửi lời chúc! 🎉";
+      loadWishes();
+    } else if (data.status === "notRegistered") {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      note.textContent = "Bạn cần điền lại thông tin một lần để gửi lời chúc. Trang sẽ tự tải lại...";
+      setTimeout(() => location.reload(), 2000);
+    } else {
+      note.textContent = "Lời chúc chưa hợp lệ, bạn thử lại nhé.";
+    }
+  } catch (e) {
+    note.textContent = "Chưa gửi được, vui lòng thử lại.";
+  }
+  btn.disabled = false;
+}
+
+// ===== Chữ chạy phía dưới (ai cũng thấy) =====
+let wishSig = "", tickerSig = "";
+function renderTicker(items) {
+  const sig = JSON.stringify(items);
+  if (sig === tickerSig) return;
+  tickerSig = sig;
+  const track = $("marqTrack");
+  const group = () => {
+    const g = document.createElement("span");
+    const hello = document.createElement("b");
+    hello.textContent = `🎂 Chúc mừng sinh nhật ${PARTY.child} tròn ${PARTY.age} tuổi! 🎈`;
+    g.appendChild(hello);
+    if (!items.length) g.appendChild(document.createTextNode("   ✦   Hãy gửi lời chúc cho bé nhé 💌"));
+    items.slice(0, 20).forEach(w => {
+      const who = document.createElement("b");
+      who.textContent = "   ✦   " + (w.name || "Khách") + ": ";
+      g.append(who, document.createTextNode(String(w.message || "").slice(0, 120)));
+    });
+    g.appendChild(document.createTextNode("\u2003\u2003\u2003\u2003"));
+    return g;
+  };
+  track.textContent = "";
+  track.append(group(), group());   // hai vòng giống nhau để chạy liền mạch
+  track.style.animationDuration = Math.max(15, track.firstChild.offsetWidth / 60) + "s";
+}
+renderTicker([]);
+loadWishes();
+setInterval(loadWishes, 20000);
+
+// Thiết bị này đã điền rồi: vào thẳng tiệc
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (saved && saved.name) showParty(saved.name, false);
+} catch (e) {}
+</script>
+</body>
+</html>
