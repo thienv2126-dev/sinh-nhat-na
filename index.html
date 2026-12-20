@@ -377,12 +377,19 @@ function tick() {
 
 // ===== Nhạc nền (file mp3, không có video nên không bật pop-up) =====
 const bgm = $("bgm");
-bgm.src = MUSIC_URL;
+let musicSrc = null;   // bản nhạc đã tải trọn về máy; chưa có thì phát trực tiếp từ link
+fetch(MUSIC_URL).then(r => r.blob()).then(b => { musicSrc = URL.createObjectURL(b); }).catch(() => {});
 let wantMusic = false;
 function setMusic(on) {
   wantMusic = on;
   $("music").textContent = on ? "🔊" : "🔇";
   if (on) {
+    const src = musicSrc || MUSIC_URL;
+    if (bgm.getAttribute("src") !== src) {
+      const t = bgm.currentTime;          // đổi nguồn thì giữ nguyên vị trí đang nghe
+      bgm.src = src;
+      bgm.currentTime = t;
+    }
     bgm.play().catch(() => {          // bị chặn thì trả nút về trạng thái tắt
       wantMusic = false;
       $("music").textContent = "🔇";
